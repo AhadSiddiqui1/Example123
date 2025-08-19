@@ -1,0 +1,34 @@
+name: Port demo
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: "Service name"
+        required: true
+        type: string
+      port_run_id:
+        description: "Port Run ID"
+        required: true
+        type: string
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show inputs (sanity)
+        run: |
+          echo "service=${{ inputs.service }}"
+          echo "port_run_id=${{ inputs.port_run_id }}"
+          test -n "${{ inputs.port_run_id }}" || (echo "port_run_id is empty" && exit 1)
+
+      - name: Report to Port (final status)
+        if: always()
+        uses: port-labs/port-github-action@v1
+        with:
+          clientId: ${{ secrets.PORT_CLIENT_ID }}
+          clientSecret: ${{ secrets.PORT_CLIENT_SECRET }}
+          baseUrl: https://api.getport.io       # If your UI is app.eu.getport.io, use https://api.eu.getport.io
+          operation: UPDATE_RUN
+          runId: ${{ inputs.port_run_id }}
+          status: ${{ job.status }}             # SUCCESS or FAILURE
+          logMessage: "Completed"
